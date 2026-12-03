@@ -1,0 +1,6 @@
+{
+  "name": "MediSlot",
+  "description": "Smart doctor appointment booking platform for discovering verified doctors, checking clinic-local availability, booking slots atomically, and managing clinic schedules and verifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
