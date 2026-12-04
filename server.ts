@@ -2,7 +2,6 @@ process.env.VITE_CONFIG_NATIVE_IGNORE_WARNING ??= 'true';
 
 import express from 'express';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
 import { createApiApp } from './backend/src/app';
 import { getEnvConfig } from './backend/src/config/env';
 import { logger } from './backend/src/config/logger';
@@ -18,6 +17,7 @@ async function startServer() {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
