@@ -1,20 +1,44 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# MediSlot
 
-# Run and deploy your AI Studio app
+Smart doctor appointment booking platform for discovering verified doctors, checking clinic-local (IST) availability, booking slots atomically, and managing clinic schedules and verifications.
 
-This contains everything you need to run your app locally.
+## Tech Stack
+- **Frontend:** React 19, Vite 8, Tailwind CSS 4 (`src/`)
+- **Backend:** Node.js, TypeScript (`tsx`), Express 4 (`backend/src/`, `server.ts`)
+- **Persistence:** JSON store (`.medislot-data/store.json`) behind repository interfaces
 
-View your app in AI Studio: https://ai.studio/apps/4a3cf344-6f40-498b-9786-95b1a6e28d9f
+## Requirements
+- Node.js 20+
 
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
+## Installation & Setup
 1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+   ```bash
+   npm install
+   ```
+2. Copy `.env.example` to `.env` and configure `SESSION_SECRET` (required in production) and optional `APP_URL`, `PORT`, `GEMINI_API_KEY`.
+
+## Running Locally
+- Development (Express API + Vite SPA):
+  ```bash
+  npm run dev
+  ```
+- Typecheck:
+  ```bash
+  npm run lint
+  ```
+- Backend Integration Tests:
+  ```bash
+  npm test
+  ```
+- Production Build & Start:
+  ```bash
+  npm run build
+  npm run start
+  ```
+
+## Project Structure
+- `server.ts` — Root server entry point (API + Vite/static)
+- `backend/src/` — Modular backend (`config/`, `models/`, `repositories/`, `middlewares/`, `validators/`, `services/`, `controllers/`, `routes/`, `utils/`, `app.ts`)
+- `backend/tests/` — API integration tests
+- `docs/` — AI context & architecture documentation (`CONTEXT.md`, `API_CONTRACT.md`, `DATABASE.md`, `MEMORY.md`, etc.)
+- `src/` — React frontend
