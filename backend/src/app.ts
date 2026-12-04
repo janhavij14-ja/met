@@ -91,7 +91,7 @@ export function createApiApp(options: ApiAppOptions = {}): { app: Express; store
 
   const app = express();
   app.use(securityHeaders);
-  app.use(corsMiddleware(cfg.appUrl));
+  app.use(corsMiddleware(cfg.allowedOrigins));
   app.use(express.json({ limit: '1mb' }));
   app.use(requestLogger);
   app.use(authenticateOptional);

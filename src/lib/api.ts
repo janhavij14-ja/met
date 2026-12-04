@@ -11,6 +11,19 @@ export class ApiError extends Error {
   }
 }
 
+const configuredApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '')
+  .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api$/i, '');
+
+function resolveApiUrl(url: string): string {
+  if (/^https?:\/\//i.test(url)) return url;
+  if (import.meta.env.PROD && !configuredApiBaseUrl) {
+    throw new Error('VITE_API_BASE_URL is missing from the production frontend build.');
+  }
+  return `${configuredApiBaseUrl}${url.startsWith('/') ? url : `/${url}`}`;
+}
+
 export async function apiRequest<T>(
   url: string,
   options: RequestInit & { token?: string | null } = {}
@@ -25,7 +38,7 @@ export async function apiRequest<T>(
     mergedHeaders.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     ...rest,
     headers: mergedHeaders,
   });

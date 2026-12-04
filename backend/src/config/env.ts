@@ -9,7 +9,7 @@ export interface AppConfig {
   dbFile: string;
   sessionSecret: string;
   sessionTtlMs: number;
-  appUrl: string;
+  allowedOrigins: string[];
   isProduction: boolean;
   isTest: boolean;
 }
@@ -26,6 +26,11 @@ export function getEnvConfig(): AppConfig {
     ? path.resolve(process.env.DATA_DIR)
     : path.resolve(process.cwd(), '.medislot-data');
   const dbFile = path.join(dataDir, 'store.json');
+  const allowedOrigins = [process.env.FRONTEND_URLS, process.env.APP_URL]
+    .filter(Boolean)
+    .flatMap((value) => (value || '').split(','))
+    .map((origin) => origin.trim().replace(/\/$/, ''))
+    .filter(Boolean);
 
   const sessionSecret = process.env.SESSION_SECRET || fallbackSecret;
   if (isProduction && !process.env.SESSION_SECRET && !warnedMissingSecret) {
@@ -40,7 +45,7 @@ export function getEnvConfig(): AppConfig {
     dbFile,
     sessionSecret,
     sessionTtlMs: 1000 * 60 * 60 * 12,
-    appUrl: process.env.APP_URL || '',
+    allowedOrigins: [...new Set(allowedOrigins)],
     isProduction,
     isTest,
   };

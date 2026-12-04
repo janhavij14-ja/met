@@ -7,6 +7,7 @@ import { after, before, describe, it } from 'node:test';
 import { createApiApp } from '../src/app';
 
 process.env.NODE_ENV = 'test';
+process.env.FRONTEND_URLS = 'https://frontend.example,https://preview.example';
 
 let server: http.Server;
 let baseUrl: string;
@@ -53,6 +54,31 @@ after(async () => {
 });
 
 describe('MediSlot Backend API', () => {
+  it('allows preflight only from configured frontend origins', async () => {
+    const allowed = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://frontend.example',
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type,authorization',
+      },
+    });
+    assert.equal(allowed.status, 204);
+    assert.equal(allowed.headers.get('access-control-allow-origin'), 'https://frontend.example');
+    assert.match(allowed.headers.get('access-control-allow-methods') || '', /POST/);
+    assert.match(allowed.headers.get('access-control-allow-headers') || '', /Authorization/i);
+
+    const denied = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: 'https://untrusted.example',
+        'Access-Control-Request-Method': 'POST',
+      },
+    });
+    assert.equal(denied.status, 403);
+    assert.equal(denied.headers.get('access-control-allow-origin'), null);
+  });
+
   it('returns health status', async () => {
     const res = await reqJson<{ status: string; timeZone: string }>('/api/health');
     assert.equal(res.status, 200);
@@ -112,6 +138,20 @@ describe('MediSlot Backend API', () => {
 
     const meAfterLogout = await reqJson('/api/auth/me', { token: login.data.token });
     assert.equal(meAfterLogout.status, 401);
+  });
+
+  it('returns auth errors from the login and signup routes instead of 404', async () => {
+    const badLogin = await reqJson('/api/auth/login', {
+      method: 'POST',
+      body: { identifier: 'missing.user@example.test', password: 'wrong-password' },
+    });
+    assert.equal(badLogin.status, 401);
+
+    const incompleteSignup = await reqJson('/api/auth/register-patient', {
+      method: 'POST',
+      body: { email: 'incomplete@example.test' },
+    });
+    assert.equal(incompleteSignup.status, 400);
   });
 
   it('enforces RBAC on protected routes', async () => {

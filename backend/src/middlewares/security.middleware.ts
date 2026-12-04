@@ -8,16 +8,21 @@ export function securityHeaders(_req: Request, res: Response, next: NextFunction
   next();
 }
 
-export function corsMiddleware(allowedOrigin: string) {
+export function corsMiddleware(allowedOrigins: string[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const origin = req.headers.origin;
-    if (origin && (!allowedOrigin || origin === allowedOrigin)) {
+    res.vary('Origin');
+    const originAllowed = Boolean(origin && allowedOrigins.includes(origin));
+    if (originAllowed && origin) {
       res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
     }
     if (req.method === 'OPTIONS') {
+      if (origin && !originAllowed) {
+        res.status(403).end();
+        return;
+      }
       res.status(204).end();
       return;
     }
