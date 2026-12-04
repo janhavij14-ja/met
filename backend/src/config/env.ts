@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import crypto from 'crypto';
 import path from 'path';
 
@@ -13,7 +14,8 @@ export interface AppConfig {
   isTest: boolean;
 }
 
-const fallbackDevSecret = crypto.randomBytes(32).toString('hex');
+const fallbackSecret = crypto.randomBytes(32).toString('hex');
+let warnedMissingSecret = false;
 
 export function getEnvConfig(): AppConfig {
   const nodeEnv = process.env.NODE_ENV || 'development';
@@ -25,9 +27,10 @@ export function getEnvConfig(): AppConfig {
     : path.resolve(process.cwd(), '.medislot-data');
   const dbFile = path.join(dataDir, 'store.json');
 
-  const sessionSecret = process.env.SESSION_SECRET || (isProduction ? '' : fallbackDevSecret);
-  if (isProduction && !sessionSecret) {
-    throw new Error('SESSION_SECRET must be set in production.');
+  const sessionSecret = process.env.SESSION_SECRET || fallbackSecret;
+  if (isProduction && !process.env.SESSION_SECRET && !warnedMissingSecret) {
+    warnedMissingSecret = true;
+    console.warn('SESSION_SECRET is not set in production; using an ephemeral secret (sessions will reset on restart).');
   }
 
   return {
