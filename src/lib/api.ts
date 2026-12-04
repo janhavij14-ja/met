@@ -18,9 +18,8 @@ const configuredApiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '')
 
 function resolveApiUrl(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;
-  if (import.meta.env.PROD && !configuredApiBaseUrl) {
-    throw new Error('VITE_API_BASE_URL is missing from the production frontend build.');
-  }
+  // An empty base uses same-origin /api routes, which is the default when the
+  // Express server serves both the API and the production frontend.
   return `${configuredApiBaseUrl}${url.startsWith('/') ? url : `/${url}`}`;
 }
 

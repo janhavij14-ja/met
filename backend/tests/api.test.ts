@@ -88,7 +88,7 @@ describe('MediSlot Backend API', () => {
 
   it('exposes only approved doctors in public discovery', async () => {
     const res = await reqJson<{ doctors: Array<{ id: string; verificationStatus: string }> }>(
-      '/api/doctors'
+      '/api/doctors?location=Bengaluru&sort=earliest'
     );
     assert.equal(res.status, 200);
     assert.ok(res.data.doctors.length > 0);

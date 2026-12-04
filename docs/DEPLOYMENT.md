@@ -7,6 +7,7 @@
 - `APP_URL`: Public app URL for CORS
 - `DATA_DIR`: Directory for JSON persistence store (default `.medislot-data`)
 - `GEMINI_API_KEY`: Optional Gemini API key
+- `VITE_API_BASE_URL`: Optional frontend build-time backend origin when frontend and API are hosted separately. Leave empty when the Express server serves both from one origin; do not include `/api`.
 
 ## Commands
 - Install: `npm install`
